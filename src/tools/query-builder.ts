@@ -43,6 +43,20 @@ function hasSerialize(value: unknown): value is Query {
 export function buildQuery(spec: unknown): Query {
   if (hasSerialize(spec)) return spec;
 
+  // Some MCP clients send the query as a JSON string instead of an
+  // object (e.g. when the parameter is typed `unknown`). Parse it so
+  // both shapes work transparently.
+  if (typeof spec === 'string') {
+    try {
+      spec = JSON.parse(spec) as unknown;
+    } catch (e) {
+      throw new Error(
+        `query string is not valid JSON: ${e instanceof Error ? e.message : String(e)}`,
+        { cause: e },
+      );
+    }
+  }
+
   if (typeof spec !== 'object' || spec === null) {
     throw new Error('query must be an object with a "table" field');
   }

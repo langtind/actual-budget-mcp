@@ -12,6 +12,19 @@ describe('buildQuery', () => {
     expect(() => buildQuery(null)).toThrow();
   });
 
+  it('accepts a JSON-stringified spec (some clients send strings)', () => {
+    const result = buildQuery(
+      JSON.stringify({ table: 'transactions', filter: { amount: { $lt: 0 } } }),
+    );
+    const state = result.serialize();
+    expect(state.table).toBe('transactions');
+    expect(state.filterExpressions).toEqual([{ amount: { $lt: 0 } }]);
+  });
+
+  it('throws a helpful error for malformed JSON strings', () => {
+    expect(() => buildQuery('{not json')).toThrow(/not valid JSON/);
+  });
+
   it('passes through a Query instance unchanged', () => {
     const original = api.q('transactions').filter({ amount: { $lt: 0 } });
     const result = buildQuery(original);
