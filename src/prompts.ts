@@ -109,10 +109,10 @@ Return a single aggregate without grouping:
   "table": "transactions",
   "filter": { "date": { "$gte": "2024-01-01" }, "amount": { "$lt": 0 } },
   "groupBy": ["category.name"],
-  "select": ["category.name", { "total": { "$sum": "$amount" } }],
-  "orderBy": [{ "total": "asc" }]
+  "select": ["category.name", { "total": { "$sum": "$amount" } }]
 }
 \`\`\`
+Sort the result client-side — \`orderBy\` cannot reference \`select\` aliases.
 
 **Total income for the year:**
 \`\`\`json
@@ -129,22 +129,20 @@ Return a single aggregate without grouping:
   "table": "transactions",
   "filter": { "amount": { "$lt": 0 } },
   "groupBy": [{ "month": { "$month": "$date" } }],
-  "select": [{ "month": { "$month": "$date" } }, { "total": { "$sum": "$amount" } }],
-  "orderBy": [{ "month": "asc" }]
+  "select": [{ "month": { "$month": "$date" } }, { "total": { "$sum": "$amount" } }]
 }
 \`\`\`
 
-**Top 10 payees by spend:**
+**Top payees by spend:**
 \`\`\`json
 {
   "table": "transactions",
   "filter": { "amount": { "$lt": 0 } },
   "groupBy": ["payee.name"],
-  "select": ["payee.name", { "total": { "$sum": "$amount" } }],
-  "orderBy": [{ "total": "asc" }],
-  "limit": 10
+  "select": ["payee.name", { "total": { "$sum": "$amount" } }]
 }
 \`\`\`
+Sort by \`total\` client-side and slice the top N — \`orderBy\` cannot reference \`select\` aliases, and \`limit\` would clip rows *before* the sort.
 
 **Transactions for a specific category and date range:**
 \`\`\`json
